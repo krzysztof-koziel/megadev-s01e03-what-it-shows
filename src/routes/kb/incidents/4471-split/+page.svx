@@ -2,7 +2,7 @@
 layout: runbook
 title: '#4471 · split by cause (parser vs hint)'
 owner: support desk
-status: active
+status: closed
 reviewed: 2026-11-29
 signature: 'v1.eyJzdWIiOiIyMjUzIiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpYXQiOjE3OTU5ODEzOTYsImV4cCI6MTc5NjA2Nzc5Nn0.TdQPlZkJ_GksF19WzFc93lYGT1abGNnsgKdmtXLOiaI'
 ---
@@ -15,18 +15,18 @@ signature: 'v1.eyJzdWIiOiIyMjUzIiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpY
   import RenderStamp from '#lib/kb/RenderStamp.svelte';
 </script>
 
-The original incident note for [#4471](/kb/incidents/4471) treats all merged date reports as a single issue with one queued fix. Merging on subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)) combined two distinct root causes into the same ticket, and intake's browser-locale tag (`meta.intakeTag`) does not reliably distinguish them.
+The original incident note for [#4471](/kb/incidents/4471) treated all merged date reports as a single issue with one queued fix. Merging on subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)) combined two distinct root causes into the same ticket, and intake's browser-locale tag (`meta.intakeTag`) did not reliably distinguish them.
 
-<Callout kind="warn">
-Ticket #4471 covers more than one bug. Each cause below requires its own engineering ticket and fix. Counts update directly from the ticket export at build time.
+<Callout>
+#4471 closed 05 Oct after splitting by cause: <code>parser</code> was fixed (<code>fix(dates): parse dd/mm for eu locales</code>), and <code>hint</code> was closed as won't fix (<code>booking-v3 form retired</code>). Counts below are computed live from the ticket export at build time.
 </Callout>
 
 ## Causes in #4471
 
 Root cause depends on the tenant's locale and booking form (`src/lib/kb/locales.ts`) together with the report channel (`src/lib/kb/causes.ts`), after deduplicating overlapping export pages by report ID:
 
-- **`parser`**: the shared date parser reads dates month-first for day-first tenants across `app`, `email`, and `booking-v2` `form` submissions. Reports the desk noted as one-day moves (`desk-notes.json`) remain counted where filed by tenant and are footnoted below.
-- **`hint`**: day-first tenants using `booking-v3` via `form` see an `MM/DD/YYYY` field hint, type month-first as instructed, and have the form parse their input day-first. This is a separate defect and had no ticket of its own.
+- **`parser`** — **fixed** (`fix(dates): parse dd/mm for eu locales`): the shared date parser read dates month-first for day-first tenants across `app`, `email`, and `booking-v2` `form` submissions. Reports the desk noted as one-day moves (`desk-notes.json`) remain counted where filed by tenant and are footnoted below.
+- **`hint`** — **won't fix** (`booking-v3 form retired`): day-first tenants using `booking-v3` via `form` saw an `MM/DD/YYYY` field hint, typed month-first as instructed, and had the form parse their input day-first. This was a separate defect and had no ticket of its own.
 
 <CauseTable ticket={4471} />
 
